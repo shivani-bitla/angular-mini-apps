@@ -1,0 +1,30 @@
+:root {
+  --text: #1f2330;
+  --muted: #5b6275;
+  --bg: #f4f6fb;
+  --stage-light: #ffffff;
+  --stage-dark: #dfe5f2;
+  --accent: #ffcc22;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #eef0f6;
+    --muted: #a3aabb;
+    --bg: #12141b;
+    --stage-light: #2c3142;
+    --stage-dark: #161922;
+  }
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}

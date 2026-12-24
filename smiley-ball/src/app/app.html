@@ -1,0 +1,18 @@
+<main>
+  <header>
+    <h1>Smiley Ball</h1>
+    <p>A 3D smiley made with Three.js. It follows your pointer and bounces when you click it.</p>
+  </header>
+
+  <div class="stage">
+    <canvas #canvas aria-label="A yellow smiley ball" role="img"></canvas>
+    @if (!supported()) {
+      <p class="fallback">Your browser can't show 3D graphics (WebGL is off or not available).</p>
+    }
+  </div>
+
+  <div class="actions">
+    <button type="button" (click)="bounce()" [disabled]="!supported()">Bounce</button>
+    <button type="button" (click)="spin()" [disabled]="!supported()">Spin</button>
+  </div>
+</main>
