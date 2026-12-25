@@ -17,6 +17,15 @@ npm test
 npm run build
 ```
 
+## Deploy
+
+Live at https://smiley-ball.pages.dev (Cloudflare Pages project `smiley-ball`).
+
+```bash
+npx wrangler login   # once, opens Cloudflare in the browser
+npm run deploy       # builds, then uploads dist/smiley-ball/browser
+```
+
 ## How it's built
 
 | File | What it does |

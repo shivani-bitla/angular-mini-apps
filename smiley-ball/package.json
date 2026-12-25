@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "deploy": "ng build && npx wrangler pages deploy dist/smiley-ball/browser --project-name smiley-ball --branch main"
   },
   "private": true,
   "dependencies": {
