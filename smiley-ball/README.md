@@ -26,12 +26,24 @@ npx wrangler login   # once, opens Cloudflare in the browser
 npm run deploy       # builds, then uploads dist/smiley-ball/browser
 ```
 
+## Move and zoom
+
+Below the original ball there's a second one (`src/app/movable-smiley/`) that you can also move and resize:
+
+- **Move:** drag the ball around the floor, or click the scene and use the arrow keys. It stays inside the visible floor.
+- **Zoom:** scroll over the scene, use the **Size** slider, or press `+` / `-`. Sizes go from 0.5x to a hard limit of 4x.
+- **Reset** (or `0`) puts it back in the middle at 1x. Click without dragging still bounces it.
+
+`movable-smiley-scene.ts` is a copy of `smiley-scene.ts` with two extra groups: `base` sits on the floor under
+the ball and carries its position and size (so the ball grows upwards and the shadow follows it), and `lift`
+raises the ball onto the floor. The bounce and spin animations are unchanged. `clampSize()` holds the 4x limit.
+
 ## How it's built
 
-| File | What it does |
-|---|---|
+| File                      | What it does                                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `src/app/smiley-scene.ts` | All the 3D: renderer, camera, lights, the ball and face, pointer tracking, GSAP animations, clean-up |
-| `src/app/app.ts` | The Angular page. Starts the scene after the first render and disposes of it on destroy |
+| `src/app/app.ts`          | The Angular page. Starts the scene after the first render and disposes of it on destroy              |
 
 The face is made from meshes, not a painted texture:
 

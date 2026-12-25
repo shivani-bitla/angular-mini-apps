@@ -1,0 +1,38 @@
+<section>
+  <header>
+    <h2>Move and zoom</h2>
+    <p>Drag the ball around the floor. Scroll or use the slider to zoom it, up to 4x its size.</p>
+  </header>
+
+  <div class="stage">
+    <canvas
+      #canvas
+      tabindex="0"
+      role="img"
+      aria-label="A yellow smiley ball you can move and zoom. With the ball focused, arrow keys move it, plus and minus zoom it, and 0 resets it."
+    ></canvas>
+    @if (!supported()) {
+      <p class="fallback">Your browser can't show 3D graphics (WebGL is off or not available).</p>
+    }
+  </div>
+
+  <label class="zoom">
+    <span>Size</span>
+    <input
+      type="range"
+      [min]="minSize"
+      [max]="maxSize"
+      step="0.1"
+      [value]="size()"
+      (input)="onSizeInput($event)"
+      [disabled]="!supported()"
+    />
+    <output>{{ size().toFixed(1) }}x</output>
+  </label>
+
+  <div class="actions">
+    <button type="button" (click)="bounce()" [disabled]="!supported()">Bounce</button>
+    <button type="button" (click)="spin()" [disabled]="!supported()">Spin</button>
+    <button type="button" (click)="reset()" [disabled]="!supported()">Reset</button>
+  </div>
+</section>

@@ -8,9 +8,11 @@ import {
   viewChild,
 } from '@angular/core';
 import { SmileyScene } from './smiley-scene';
+import { MovableSmiley } from './movable-smiley/movable-smiley';
 
 @Component({
   selector: 'app-root',
+  imports: [MovableSmiley],
   templateUrl: './app.html',
   styleUrl: './app.less',
 })
