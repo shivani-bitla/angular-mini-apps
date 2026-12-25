@@ -30,7 +30,7 @@ npm run deploy       # builds, then uploads dist/smiley-ball/browser
 
 Below the original ball there's a second one (`src/app/movable-smiley/`) that you can also move and resize:
 
-- **Move:** drag the ball around the floor, or click the scene and use the arrow keys. It stays inside the visible floor.
+- **Move:** drag the ball sideways to move it left and right, and up or down to move it further away or closer. Arrow keys work too once the scene has focus. It stays inside the visible area.
 - **Zoom:** scroll over the scene, use the **Size** slider, or press `+` / `-`. Sizes go from 0.5x to a hard limit of 4x.
 - **Reset** (or `0`) puts it back in the middle at 1x. Click without dragging still bounces it.
 

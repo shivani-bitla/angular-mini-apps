@@ -8,10 +8,13 @@ const FLOOR_Y = -BALL_RADIUS;
 export const MIN_SIZE = 0.5;
 export const MAX_SIZE = 4;
 
-/** How far the ball can be dragged on the floor, so it stays in view. */
-const BOUNDS = { minX: -3.5, maxX: 3.5, minZ: -6, maxZ: 2.5 };
+/** How far back and forward the ball can go on the floor. Sideways limits depend on the view. */
+const MIN_Z = -6;
+const MAX_Z = 2.5;
 /** Pointer travel (px) after which a press counts as a drag, not a click. */
 const DRAG_THRESHOLD = 4;
+/** How far back the ball goes (world units) when you drag the full height of the scene upwards. */
+const DEPTH_PER_SCREEN = 10;
 const KEY_STEP = 0.25;
 
 /** Keeps a size between MIN_SIZE and MAX_SIZE. Anything else (NaN included) falls back to 1. */
@@ -52,7 +55,8 @@ export class MovableSmileyScene {
 
   private readonly pointer = new THREE.Vector2();
   private readonly raycaster = new THREE.Raycaster();
-  private readonly floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -FLOOR_Y);
+  /** An upright plane through the ball, facing the camera: dragging sideways follows the pointer exactly. */
+  private readonly dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   private readonly resizeObserver: ResizeObserver;
   private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private blinkTimer?: ReturnType<typeof setTimeout>;
@@ -64,7 +68,8 @@ export class MovableSmileyScene {
     pointerId: number;
     startX: number;
     startY: number;
-    offset: THREE.Vector3;
+    startZ: number;
+    offsetX: number;
     moved: boolean;
   } | null = null;
   /** True right after a drag, so the click that ends it doesn't also bounce the ball. */
@@ -126,6 +131,8 @@ export class MovableSmileyScene {
     const next = clampSize(size);
     if (next === this.size) return;
     this.size = next;
+    // A bigger ball needs more room, so pull it back inside the view if needed.
+    this.moveTo(this.base.position.x, this.base.position.z);
     gsap.to(this.base.scale, {
       x: next,
       y: next,
@@ -310,30 +317,38 @@ export class MovableSmileyScene {
     );
   }
 
-  /** Where the pointer meets the floor, or null if it points above the horizon. */
-  private floorPoint(): THREE.Vector3 | null {
+  /** Where the pointer meets the upright plane through the ball, or null if it misses. */
+  private dragPoint(): THREE.Vector3 | null {
+    this.dragPlane.constant = -this.base.position.z;
     this.raycaster.setFromCamera(this.pointer, this.camera);
-    return this.raycaster.ray.intersectPlane(this.floorPlane, new THREE.Vector3());
+    return this.raycaster.ray.intersectPlane(this.dragPlane, new THREE.Vector3());
   }
 
-  /** Move the ball to a spot on the floor, kept inside BOUNDS. */
+  /** Move the ball to a spot on the floor, keeping it inside the visible area. */
   private moveTo(x: number, z: number): void {
-    this.base.position.x = THREE.MathUtils.clamp(x, BOUNDS.minX, BOUNDS.maxX);
-    this.base.position.z = THREE.MathUtils.clamp(z, BOUNDS.minZ, BOUNDS.maxZ);
+    const clampedZ = THREE.MathUtils.clamp(z, MIN_Z, MAX_Z);
+    // Half the visible width at the ball's depth, minus the ball's own radius.
+    const distance = this.camera.position.z - clampedZ;
+    const halfWidth =
+      distance * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect;
+    const maxX = Math.max(0.5, halfWidth - BALL_RADIUS * this.size);
+    this.base.position.x = THREE.MathUtils.clamp(x, -maxX, maxX);
+    this.base.position.z = clampedZ;
   }
 
   private readonly onPointerDown = (event: PointerEvent): void => {
     this.updatePointer(event);
     this.suppressClick = false;
     if (!this.isOverBall()) return;
-    const hit = this.floorPoint();
-    if (!hit) return;
     gsap.killTweensOf(this.base.position);
+    const hit = this.dragPoint();
+    if (!hit) return;
     this.drag = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      offset: new THREE.Vector3().subVectors(this.base.position, hit),
+      startZ: this.base.position.z,
+      offsetX: this.base.position.x - hit.x,
       moved: false,
     };
     this.canvas.setPointerCapture(event.pointerId);
@@ -351,8 +366,13 @@ export class MovableSmileyScene {
         drag.moved = true;
       }
       if (drag.moved) {
-        const hit = this.floorPoint();
-        if (hit) this.moveTo(hit.x + drag.offset.x, hit.z + drag.offset.z);
+        // Up and down the screen moves the ball further away or closer.
+        const height = this.canvas.getBoundingClientRect().height || 1;
+        const z = drag.startZ + ((event.clientY - drag.startY) / height) * DEPTH_PER_SCREEN;
+        this.moveTo(this.base.position.x, z);
+        // Sideways follows the pointer, measured at the ball's new depth.
+        const hit = this.dragPoint();
+        if (hit) this.moveTo(hit.x + drag.offsetX, this.base.position.z);
         this.canvas.style.cursor = 'grabbing';
       }
     } else {
