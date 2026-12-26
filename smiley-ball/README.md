@@ -38,6 +38,16 @@ Below the original ball there's a second one (`src/app/movable-smiley/`) that yo
 the ball and carries its position and size (so the ball grows upwards and the shadow follows it), and `lift`
 raises the ball onto the floor. The bounce and spin animations are unchanged. `clampSize()` holds the 4x limit.
 
+## Scene lab
+
+The third demo (`src/app/scene-lab/`) is about the world around the ball rather than the ball itself:
+
+- **Camera:** `OrbitControls` (from `three/addons`) lets you drag to look around and scroll or pinch to zoom, between 3 and 25 units away. It can't go under the floor.
+- **Lights:** switch the sky light (`HemisphereLight`), the sun (`DirectionalLight`, with a slider for its position from sunrise to sunset) and a pink lamp (`PointLight`) that circles the ball.
+- **Shadows:** real shadow maps. The ball and blocks have `castShadow`, the floor has `receiveShadow`.
+- **Fog and background:** fog fades the far blocks into the background colour, which you can pick.
+- **Grid and axes:** `GridHelper` and `AxesHelper` show the floor grid and the x (red), y (green) and z (blue) directions.
+
 ## How it's built
 
 | File                      | What it does                                                                                         |

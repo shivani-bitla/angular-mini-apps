@@ -9,10 +9,11 @@ import {
 } from '@angular/core';
 import { SmileyScene } from './smiley-scene';
 import { MovableSmiley } from './movable-smiley/movable-smiley';
+import { SceneLab } from './scene-lab/scene-lab';
 
 @Component({
   selector: 'app-root',
-  imports: [MovableSmiley],
+  imports: [MovableSmiley, SceneLab],
   templateUrl: './app.html',
   styleUrl: './app.less',
 })

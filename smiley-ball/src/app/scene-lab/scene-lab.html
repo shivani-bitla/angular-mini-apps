@@ -1,0 +1,58 @@
+<section>
+  <header>
+    <h2>Scene lab</h2>
+    <p>
+      Drag to look around, scroll or pinch to zoom. Switch the lights and effects on and off below.
+    </p>
+  </header>
+
+  <div class="stage">
+    <canvas
+      #canvas
+      role="img"
+      aria-label="A 3D scene with the smiley ball and coloured blocks. Drag to orbit the camera."
+    ></canvas>
+    @if (!supported()) {
+      <p class="fallback">Your browser can't show 3D graphics (WebGL is off or not available).</p>
+    }
+  </div>
+
+  <div class="controls">
+    @for (item of toggles; track item.key) {
+      <label class="switch" [title]="item.hint">
+        <input
+          type="checkbox"
+          [checked]="settings()[item.key]"
+          (change)="toggle(item.key, $event)"
+          [disabled]="!supported()"
+        />
+        <span>{{ item.label }}</span>
+      </label>
+    }
+  </div>
+
+  <div class="controls">
+    <label class="range">
+      <span>Sun position</span>
+      <input
+        type="range"
+        min="0"
+        max="180"
+        step="1"
+        [value]="settings().sunAngle"
+        (input)="setSunAngle($event)"
+        [disabled]="!supported() || !settings().sunLight"
+      />
+    </label>
+    <label class="color">
+      <span>Background</span>
+      <input
+        type="color"
+        [value]="settings().background"
+        (input)="setBackground($event)"
+        [disabled]="!supported()"
+      />
+    </label>
+    <button type="button" (click)="resetCamera()" [disabled]="!supported()">Reset camera</button>
+  </div>
+</section>
